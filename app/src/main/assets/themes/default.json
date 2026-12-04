@@ -1,0 +1,34 @@
+{
+    "name": "Default",
+    "version": 1,
+
+    "colours": {
+        "background": "#121212",
+
+        "widgetBackground": "#1C1C1C",
+        "widgetBorder": "#383838",
+        "widgetHeader": "#242424",
+        "widgetFocusedHeader": "#365D80",
+
+        "itemBackground": "#1C1C1C",
+        "itemFocused": "#365D80",
+        "itemSelected": "#29465F",
+        "itemActive": "#244D38",
+
+        "textPrimary": "#EEEEEE",
+        "textSecondary": "#AAAAAA",
+        "textDisabled": "#666666",
+
+        "iconPrimary": "#DDDDDD",
+        "iconDisabled": "#666666",
+        "iconActive": "#66BB6A",
+
+        "progressBackground": "#383838",
+        "progressForeground": "#365D80",
+
+        "connectionConnected": "#66BB6A",
+        "connectionConnecting": "#FFB74D",
+        "connectionDisconnected": "#808080",
+        "connectionError": "#EF5350"
+    }
+}
