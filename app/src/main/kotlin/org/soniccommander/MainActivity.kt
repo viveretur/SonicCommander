@@ -2,11 +2,10 @@ package org.soniccommander
 
 import android.app.Activity
 import android.os.Bundle
-import android.widget.TextView
-import android.util.TypedValue
 
 import org.soniccommander.settings.Settings
 import org.soniccommander.settings.SettingsLoader
+import org.soniccommander.ui.layout.Layout
 import org.soniccommander.ui.layout.UiMetrics
 import org.soniccommander.ui.theme.Theme
 import org.soniccommander.ui.theme.ThemeLoader
@@ -24,15 +23,7 @@ class MainActivity : Activity() {
         theme = ThemeLoader.load(this, "themes/${settings.theme}.json")
         metrics = UiMetrics(this, settings)
 
-        val root = TextView(this)
-
-        root.setBackgroundColor(theme.colours.background)
-        root.setTextColor(theme.colours.textPrimary)
-
-        root.typeface = metrics.typeface
-        root.setTextSize(TypedValue.COMPLEX_UNIT_PX, metrics.fontSize)
-
-        root.text = "SonicCommander — ${settings.fontSize}sp / ${metrics.fontSize}px"
+        val root = Layout(this, theme, metrics)
 
         setContentView(root)
     }

@@ -32,6 +32,8 @@ class UiMetrics(context: Context, settings: Settings) {
 
     val borderThickness: Int = (fontSize / 8f).roundToInt().coerceAtLeast(1)
 
+    val cornerRadius: Float = fontSize / 8f
+
     val itemHeight: Int = lineHeight + 2 * padding
 
     val headerHeight: Int = itemHeight

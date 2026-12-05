@@ -5,6 +5,7 @@ data class ThemeColours(
 
     val widgetBackground: Int,
     val widgetBorder: Int,
+    val widgetFocusedBorder: Int,
     val widgetHeader: Int,
     val widgetFocusedHeader: Int,
 

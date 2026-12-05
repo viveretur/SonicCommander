@@ -7,6 +7,7 @@
 
         "widgetBackground": "#1C1C1C",
         "widgetBorder": "#383838",
+        "widgetFocusedBorder": "#265D80",
         "widgetHeader": "#242424",
         "widgetFocusedHeader": "#365D80",
 

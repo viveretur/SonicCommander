@@ -37,6 +37,7 @@ object ThemeLoader {
 
                 widgetBackground = colour("widgetBackground"),
                 widgetBorder = colour("widgetBorder"),
+                widgetFocusedBorder = colour("widgetFocusedBorder"),
                 widgetHeader = colour("widgetHeader"),
                 widgetFocusedHeader = colour("widgetFocusedHeader"),
 
