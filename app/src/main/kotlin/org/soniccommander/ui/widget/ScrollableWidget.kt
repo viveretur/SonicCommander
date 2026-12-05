@@ -2,6 +2,7 @@ package org.soniccommander.ui.widget
 
 import android.content.Context
 
+import org.soniccommander.ui.input.InputAction
 import org.soniccommander.ui.item.ScrollableLineItem
 import org.soniccommander.ui.layout.UiMetrics
 import org.soniccommander.ui.theme.Theme
@@ -13,6 +14,16 @@ abstract class ScrollableWidget(
 ) : Widget(context, theme, metrics, bordered = true) {
 
     protected val rows = mutableListOf<ScrollableLineItem>()
+
+    protected var firstVisibleIndex = 0
+        private set
+
+    protected var cursorIndex = 0
+        private set
+
+    protected abstract val itemCount: Int
+
+    protected abstract fun refreshRows()
 
     protected abstract fun createRow(): ScrollableLineItem
 
@@ -88,5 +99,49 @@ abstract class ScrollableWidget(
 
             y += it.measuredHeight
         }
+    }
+
+    override fun updateItemFocus() {
+        rows.forEachIndexed { index, row ->
+            val dataIndex = firstVisibleIndex + index
+
+            row.setItemFocus(
+                widgetFocused &&
+                entered &&
+                dataIndex < itemCount &&
+                dataIndex == cursorIndex
+            )
+        }
+    }
+
+    override fun handleInput(action: InputAction): Boolean {
+        if (!entered)
+            return false
+
+        val offset = when (action) {
+            InputAction.UP   -> -1
+            InputAction.DOWN -> 1
+            else -> return false
+        }
+
+        if (itemCount == 0 || rows.isEmpty())
+            return true
+
+        cursorIndex = (cursorIndex + offset)
+            .coerceIn(0, itemCount - 1)
+
+        val previousFirst = firstVisibleIndex
+
+        if (cursorIndex < firstVisibleIndex)
+            firstVisibleIndex = cursorIndex
+        else if (cursorIndex >= firstVisibleIndex + rows.size)
+            firstVisibleIndex = cursorIndex - rows.size + 1
+
+        if (firstVisibleIndex != previousFirst)
+            refreshRows()
+
+        updateItemFocus()
+
+        return true
     }
 }

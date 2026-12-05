@@ -14,6 +14,9 @@ class LibraryWidget(
     metrics: UiMetrics
 ) : ScrollableWidget(context, theme, metrics) {
 
+    override val itemCount: Int
+        get() = visibleNodes.size
+    
     private data class VisibleNode(
         val node: LibraryNode,
         val depth: Int
@@ -56,16 +59,17 @@ class LibraryWidget(
         refreshRows()
     }
 
-    private fun refreshRows() {
+    override fun refreshRows() {
         rows.forEachIndexed { index, row ->
             val item = row as LibraryItem
-            val entry = visibleNodes.getOrNull(index)
+            val entry = visibleNodes.getOrNull(firstVisibleIndex + index)
 
             if (entry != null)
                 item.bind(entry.node, entry.depth)
             else
                 item.bind(null)
         }
+        updateItemFocus()
     }
 
     // Temporary data for UI testing.

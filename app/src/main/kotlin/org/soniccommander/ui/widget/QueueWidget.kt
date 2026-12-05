@@ -13,6 +13,9 @@ class QueueWidget(
     metrics: UiMetrics
 ) : ScrollableWidget(context, theme, metrics) {
 
+    override val itemCount: Int
+        get() = entries.size
+    
     // Temporary data model for UI testing.
     private data class Entry(
         val title: String,
@@ -70,10 +73,10 @@ class QueueWidget(
         refreshRows()
     }
 
-    private fun refreshRows() {
+    override fun refreshRows() {
         rows.forEachIndexed { index, row ->
             val item = row as QueueItem
-            val entry = entries.getOrNull(index)
+            val entry = entries.getOrNull(firstVisibleIndex + index)
 
             if (entry != null) {
                 item.bind(
@@ -85,5 +88,6 @@ class QueueWidget(
                 item.bind("", "", QueueItem.State.EMPTY)
             }
         }
+        updateItemFocus()
     }
 }
