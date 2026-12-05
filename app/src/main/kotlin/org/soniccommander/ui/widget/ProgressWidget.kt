@@ -2,6 +2,7 @@ package org.soniccommander.ui.widget
 
 import android.content.Context
 
+import org.soniccommander.ui.input.InputAction
 import org.soniccommander.ui.item.SeekBarItem
 import org.soniccommander.ui.item.PlaybackTimeItem
 import org.soniccommander.ui.item.StreamFormatItem
@@ -23,14 +24,16 @@ class ProgressWidget(
     private val streamFormat =
         StreamFormatItem(context, theme, metrics)
 
+    private var positionMs = 102_000L
+    private var durationMs = 239_000L
+
     init {
         addView(seekBar)
         addView(playbackTime)
         addView(streamFormat)
 
         // Temporary test data.
-        seekBar.setProgress(102f / 239f)
-        playbackTime.setPlaybackTime(102L, 239L)
+        updateProgress()
         streamFormat.setStreamFormat(
             "FLAC · 44.1 kHz · 16-bit · 984 kbps"
         )
@@ -108,5 +111,34 @@ class ProgressWidget(
             width,
             barBottom + streamFormat.measuredHeight
         )
+    }
+
+    private fun updateProgress() {
+        seekBar.setProgress(
+            if (durationMs > 0)
+                positionMs.toFloat() / durationMs
+            else
+                0f
+        )
+
+        playbackTime.setPlaybackTime(
+            positionMs / 1000,
+            durationMs / 1000
+        )
+    }
+
+    override fun handleInput(action: InputAction): Boolean {
+        val offset = when (action) {
+            InputAction.LEFT  -> -10_000L
+            InputAction.RIGHT -> 10_000L
+            else -> return super.handleInput(action)
+        }
+
+        positionMs = (positionMs + offset)
+            .coerceIn(0L, durationMs)
+
+        updateProgress()
+
+        return true
     }
 }

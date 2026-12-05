@@ -30,6 +30,16 @@ class IconItem(
         invalidate()
     }
 
+    private var active = false
+
+    fun setActive(value: Boolean) {
+        if (active == value)
+            return
+
+        active = value
+        invalidate()
+    }
+
     override fun onMeasure(
         widthMeasureSpec: Int,
         heightMeasureSpec: Int
@@ -67,7 +77,10 @@ class IconItem(
             x,
             y,
             size,
-            theme.colours.iconPrimary
+            if (active)
+                theme.colours.iconActive
+            else
+                theme.colours.iconPrimary
         )
     }
 }

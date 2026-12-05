@@ -3,6 +3,7 @@ package org.soniccommander.ui.widget
 import android.content.Context
 
 import org.soniccommander.ui.icon.Icon
+import org.soniccommander.ui.input.InputAction
 import org.soniccommander.ui.item.IconItem
 import org.soniccommander.ui.layout.UiMetrics
 import org.soniccommander.ui.theme.Theme
@@ -39,6 +40,10 @@ class PlaybackControlsWidget(
         repeat,
         random
     )
+
+    private var playing = false
+    private var repeatEnabled = false
+    private var shuffleEnabled = false
 
     init {
         controls.forEach { addView(it) }
@@ -94,5 +99,41 @@ class PlaybackControlsWidget(
 
             x += it.measuredWidth
         }
+    }
+
+    override fun handleInput(action: InputAction): Boolean {
+        if (action != InputAction.OK)
+            return super.handleInput(action)
+
+        when (focusedItem()) {
+            playPause -> {
+                playing = !playing
+
+                playPause.setIcon(
+                    if (playing) Icon.PAUSE
+                    else Icon.PLAY
+                )
+            }
+
+            stop -> {
+                playing = false
+                playPause.setIcon(Icon.PLAY)
+            }
+
+            repeat -> {
+                repeatEnabled = !repeatEnabled
+                repeat.setActive(repeatEnabled)
+            }
+
+            random -> {
+                shuffleEnabled = !shuffleEnabled
+                random.setActive(shuffleEnabled)
+            }
+
+            previous -> {}
+            next -> {}
+        }
+
+        return true
     }
 }

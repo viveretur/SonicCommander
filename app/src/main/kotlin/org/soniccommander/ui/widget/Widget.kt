@@ -76,6 +76,9 @@ abstract class Widget(
         }
     }
 
+    protected fun focusedItem(): Item? =
+        interactiveItems().getOrNull(focusedItemIndex)
+
     open fun handleInput(action: InputAction): Boolean {
         if (bordered)
             return false
