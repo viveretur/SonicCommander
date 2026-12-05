@@ -5,6 +5,7 @@ import android.view.ViewGroup
 
 import org.soniccommander.ui.theme.Theme
 import org.soniccommander.ui.widget.HeaderWidget
+import org.soniccommander.ui.widget.ProgressWidget
 import org.soniccommander.ui.widget.PlaybackControlsWidget
 
 class Layout(
@@ -13,16 +14,29 @@ class Layout(
     private val metrics: UiMetrics
 ) : ViewGroup(context) {
 
-    private val header = HeaderWidget(context, theme, metrics)
-    private val playbackControls = PlaybackControlsWidget(context, theme, metrics)
+    private val header =
+        HeaderWidget(context, theme, metrics)
 
-    private val headerHeight = metrics.headerHeight + 2 * header.borderThickness
-    private val playbackControlsHeight = metrics.controlHeight + 2 * playbackControls.borderThickness
-    
+    private val progress =
+        ProgressWidget(context, theme, metrics)
+
+    private val playbackControls =
+        PlaybackControlsWidget(context, theme, metrics)
+
+    private val headerHeight =
+        metrics.headerHeight + 2 * header.borderThickness
+
+    private val progressHeight =
+        2 * metrics.lineHeight
+
+    private val playbackControlsHeight =
+        metrics.controlHeight + 2 * playbackControls.borderThickness
+
     init {
         setBackgroundColor(theme.colours.background)
 
         addView(header)
+        addView(progress)
         addView(playbackControls)
     }
 
@@ -35,13 +49,29 @@ class Layout(
 
         setMeasuredDimension(width, height)
 
+        val widgetWidthSpec = MeasureSpec.makeMeasureSpec(
+            width,
+            MeasureSpec.EXACTLY
+        )
+
         header.measure(
-            MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(headerHeight, MeasureSpec.EXACTLY)
+            widgetWidthSpec,
+            MeasureSpec.makeMeasureSpec(
+                headerHeight,
+                MeasureSpec.EXACTLY
+            )
+        )
+
+        progress.measure(
+            widgetWidthSpec,
+            MeasureSpec.makeMeasureSpec(
+                progressHeight,
+                MeasureSpec.EXACTLY
+            )
         )
 
         playbackControls.measure(
-            MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+            widgetWidthSpec,
             MeasureSpec.makeMeasureSpec(
                 playbackControlsHeight,
                 MeasureSpec.EXACTLY
@@ -62,9 +92,20 @@ class Layout(
             header.measuredWidth,
             header.measuredHeight
         )
+
+        val progressBottom =
+            height - playbackControls.measuredHeight
+
+        progress.layout(
+            0,
+            progressBottom - progress.measuredHeight,
+            width,
+            progressBottom
+        )
+
         playbackControls.layout(
             0,
-            height - playbackControls.measuredHeight,
+            progressBottom,
             width,
             height
         )
