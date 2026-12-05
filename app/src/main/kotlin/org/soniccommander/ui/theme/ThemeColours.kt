@@ -24,6 +24,7 @@ data class ThemeColours(
 
     val progressBackground: Int,
     val progressForeground: Int,
+    val progressFocused: Int,
 
     val connectionConnected: Int,
     val connectionConnecting: Int,

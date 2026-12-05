@@ -56,6 +56,7 @@ object ThemeLoader {
 
                 progressBackground = colour("progressBackground"),
                 progressForeground = colour("progressForeground"),
+                progressFocused = colour("progressFocused"),
 
                 connectionConnected = colour("connectionConnected"),
                 connectionConnecting = colour("connectionConnecting"),

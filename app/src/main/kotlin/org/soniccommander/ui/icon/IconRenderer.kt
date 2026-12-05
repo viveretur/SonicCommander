@@ -30,6 +30,24 @@ object IconRenderer {
         lineTo(4.5f, -6.5f)
     }
 
+    private val sync = Path().apply {
+        moveTo(20f, 7f)
+        cubicTo(17.5f, 2.5f, 10f, 1.5f, 5f, 7f)
+        lineTo(3f, 10f)
+
+        moveTo(3f, 4f)
+        lineTo(3f, 10f)
+        lineTo(9f, 10f)
+
+        moveTo(4f, 17f)
+        cubicTo(6.5f, 21.5f, 14f, 22.5f, 19f, 17f)
+        lineTo(21f, 14f)
+
+        moveTo(15f, 14f)
+        lineTo(21f, 14f)
+        lineTo(21f, 20f)
+    }
+
     private val chevronDown = Path().apply {
         moveTo(6f, 9f)
         lineTo(12f, 15f)
@@ -134,6 +152,7 @@ object IconRenderer {
 
         when (icon) {
             Icon.SETTINGS -> drawSettings(canvas)
+            Icon.SYNC -> canvas.drawPath(sync, paint)
 
             Icon.CHEVRON_DOWN -> canvas.drawPath(chevronDown, paint)
             Icon.CHEVRON_RIGHT -> canvas.drawPath(chevronRight, paint)

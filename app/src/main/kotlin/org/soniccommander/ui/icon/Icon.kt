@@ -2,6 +2,7 @@ package org.soniccommander.ui.icon
 
 enum class Icon {
     SETTINGS,
+    SYNC,
 
     CHEVRON_DOWN,
     CHEVRON_RIGHT,

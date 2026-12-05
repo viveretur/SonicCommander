@@ -59,7 +59,11 @@ class SeekBarItem(
         )
 
         if (progress > 0f) {
-            paint.color = theme.colours.progressForeground
+            paint.color =
+                if (itemFocused)
+                    theme.colours.progressFocused
+                else
+                    theme.colours.progressForeground
 
             canvas.drawRoundRect(
                 0f,

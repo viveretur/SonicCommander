@@ -7,6 +7,8 @@ import org.soniccommander.ui.icon.Icon
 import org.soniccommander.ui.item.ConnectionStatusItem
 import org.soniccommander.ui.item.IconItem
 import org.soniccommander.ui.item.ServerSelectorItem
+import org.soniccommander.ui.item.SyncItem
+import org.soniccommander.ui.item.Item
 import org.soniccommander.ui.layout.UiMetrics
 import org.soniccommander.ui.theme.Theme
 
@@ -19,14 +21,17 @@ class HeaderWidget(
     private val connectionStatus = ConnectionStatusItem(context, theme, metrics)
     private val settingsIcon = IconItem(context, theme, metrics, Icon.SETTINGS)
     private val serverSelector = ServerSelectorItem(context, theme, metrics)
+    private val syncItem = SyncItem(context, theme, metrics)
 
     init {
         addView(settingsIcon)
         addView(serverSelector)
+        addView(syncItem)
         addView(connectionStatus)
 
         serverSelector.setServerName("My Navidrome")
         connectionStatus.setConnectionState(ConnectionState.ERROR)
+        syncItem.setStatus("Syncing: 42%")
     }
 
     override fun onMeasure(
@@ -38,33 +43,28 @@ class HeaderWidget(
 
         setMeasuredDimension(width, height)
 
-        val itemHeightSpec =
-            MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
-
-        settingsIcon.measure(
-            MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST),
-            itemHeightSpec
+        val heightSpec = MeasureSpec.makeMeasureSpec(
+            height, MeasureSpec.EXACTLY
         )
 
-        connectionStatus.measure(
-            MeasureSpec.makeMeasureSpec(
-                width - settingsIcon.measuredWidth,
-                MeasureSpec.AT_MOST
-            ),
-            itemHeightSpec
-        )
+        var remainingWidth = width
 
-        val remainingWidth =
-            width - settingsIcon.measuredWidth -
-                connectionStatus.measuredWidth
+        fun measureItem(item: Item) {
+            item.measure(
+                MeasureSpec.makeMeasureSpec(
+                    remainingWidth, MeasureSpec.AT_MOST
+                ),
+                heightSpec
+            )
 
-        serverSelector.measure(
-            MeasureSpec.makeMeasureSpec(
-                remainingWidth.coerceAtLeast(0),
-                MeasureSpec.AT_MOST
-            ),
-            itemHeightSpec
-        )
+            remainingWidth = (remainingWidth -
+                item.measuredWidth).coerceAtLeast(0)
+        }
+
+        measureItem(settingsIcon)
+        measureItem(connectionStatus)
+        measureItem(serverSelector)
+        measureItem(syncItem)
     }
 
     override fun onLayout(
@@ -74,20 +74,22 @@ class HeaderWidget(
         right: Int,
         bottom: Int
     ) {
-        settingsIcon.layout(
-            0,
-            0,
-            settingsIcon.measuredWidth,
-            height
-        )
+        var x = 0
 
-        serverSelector.layout(
-            settingsIcon.measuredWidth,
-            0,
-            settingsIcon.measuredWidth +
-                serverSelector.measuredWidth,
-            height
-        )
+        fun layoutItem(item: Item) {
+            item.layout(
+                x,
+                0,
+                x + item.measuredWidth,
+                height
+            )
+
+            x += item.measuredWidth
+        }
+
+        layoutItem(settingsIcon)
+        layoutItem(serverSelector)
+        layoutItem(syncItem)
 
         connectionStatus.layout(
             width - connectionStatus.measuredWidth,

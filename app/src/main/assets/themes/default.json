@@ -26,6 +26,7 @@
 
         "progressBackground": "#383838",
         "progressForeground": "#365D80",
+        "progressFocused": "#629ACA",
 
         "connectionConnected": "#66BB6A",
         "connectionConnecting": "#FFB74D",
