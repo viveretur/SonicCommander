@@ -5,6 +5,7 @@ import android.view.ViewGroup
 
 import org.soniccommander.ui.theme.Theme
 import org.soniccommander.ui.widget.HeaderWidget
+import org.soniccommander.ui.widget.PlaybackControlsWidget
 
 class Layout(
     context: Context,
@@ -13,14 +14,16 @@ class Layout(
 ) : ViewGroup(context) {
 
     private val header = HeaderWidget(context, theme, metrics)
+    private val playbackControls = PlaybackControlsWidget(context, theme, metrics)
 
-    private val headerHeight =
-        metrics.headerHeight + 2 * header.borderThickness
-
+    private val headerHeight = metrics.headerHeight + 2 * header.borderThickness
+    private val playbackControlsHeight = metrics.controlHeight + 2 * playbackControls.borderThickness
+    
     init {
         setBackgroundColor(theme.colours.background)
 
         addView(header)
+        addView(playbackControls)
     }
 
     override fun onMeasure(
@@ -36,6 +39,14 @@ class Layout(
             MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(headerHeight, MeasureSpec.EXACTLY)
         )
+
+        playbackControls.measure(
+            MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(
+                playbackControlsHeight,
+                MeasureSpec.EXACTLY
+            )
+        )
     }
 
     override fun onLayout(
@@ -50,6 +61,12 @@ class Layout(
             0,
             header.measuredWidth,
             header.measuredHeight
+        )
+        playbackControls.layout(
+            0,
+            height - playbackControls.measuredHeight,
+            width,
+            height
         )
     }
 }

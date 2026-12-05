@@ -40,7 +40,7 @@ class UiMetrics(context: Context, settings: Settings) {
 
     val iconSize: Int = fontSize.roundToInt()
 
-    val controlHeight: Int = (fontSize * 1.5f).roundToInt()
+    val controlHeight: Int = (itemHeight * 1.5f).roundToInt()
 
     val seekBarHeight: Int = (fontSize / 2f).roundToInt()
 }

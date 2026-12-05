@@ -13,11 +13,21 @@ class IconItem(
     context: Context,
     theme: Theme,
     metrics: UiMetrics,
-    private val icon: Icon
+    icon: Icon
 ) : Item(context, theme, metrics, interactive = true) {
 
     private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = theme.colours.itemFocused
+    }
+
+    private var currentIcon: Icon = icon
+
+    fun setIcon(icon: Icon) {
+        if (currentIcon == icon)
+            return
+
+        currentIcon = icon
+        invalidate()
     }
 
     override fun onMeasure(
@@ -53,7 +63,7 @@ class IconItem(
 
         IconRenderer.draw(
             canvas,
-            icon,
+            currentIcon,
             x,
             y,
             size,
