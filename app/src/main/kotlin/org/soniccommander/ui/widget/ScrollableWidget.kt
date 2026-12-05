@@ -124,11 +124,16 @@ abstract class ScrollableWidget(
             else -> return false
         }
 
-        if (itemCount == 0 || rows.isEmpty())
-            return true
+        moveCursor(cursorIndex + offset)
 
-        cursorIndex = (cursorIndex + offset)
-            .coerceIn(0, itemCount - 1)
+        return true
+    }
+
+    protected fun moveCursor(index: Int) {
+        if (itemCount == 0 || rows.isEmpty())
+            return
+
+        cursorIndex = index.coerceIn(0, itemCount - 1)
 
         val previousFirst = firstVisibleIndex
 
@@ -141,7 +146,18 @@ abstract class ScrollableWidget(
             refreshRows()
 
         updateItemFocus()
+    }
 
-        return true
+    protected fun refreshContent() {
+        cursorIndex = cursorIndex.coerceIn(
+            0, (itemCount - 1).coerceAtLeast(0)
+        )
+
+        firstVisibleIndex = firstVisibleIndex.coerceIn(
+            0, (itemCount - rows.size).coerceAtLeast(0)
+        )
+
+        refreshRows()
+        updateItemFocus()
     }
 }

@@ -2,6 +2,7 @@ package org.soniccommander.ui.widget
 
 import android.content.Context
 
+import org.soniccommander.ui.input.InputAction
 import org.soniccommander.ui.item.LibraryItem
 import org.soniccommander.ui.item.ScrollableLineItem
 import org.soniccommander.ui.layout.UiMetrics
@@ -70,6 +71,45 @@ class LibraryWidget(
                 item.bind(null)
         }
         updateItemFocus()
+    }
+
+    override fun handleInput(action: InputAction): Boolean {
+        if (!entered)
+            return false
+
+        val entry = visibleNodes.getOrNull(cursorIndex)
+            ?: return super.handleInput(action)
+
+        when (action) {
+            InputAction.RIGHT -> {
+                if (entry.node.isBranch && !entry.node.expanded) {
+                    entry.node.expanded = true
+                    rebuildVisibleNodes()
+                    refreshContent()
+                }
+
+                return true
+            }
+
+            InputAction.LEFT -> {
+                if (entry.node.isBranch && entry.node.expanded) {
+                    entry.node.expanded = false
+                    rebuildVisibleNodes()
+                    refreshContent()
+                } else if (entry.depth > 0) {
+                    for (index in cursorIndex - 1 downTo 0) {
+                        if (visibleNodes[index].depth < entry.depth) {
+                            moveCursor(index)
+                            break
+                        }
+                    }
+                }
+
+                return true
+            }
+
+            else -> return super.handleInput(action)
+        }
     }
 
     // Temporary data for UI testing.
