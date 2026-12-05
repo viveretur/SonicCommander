@@ -5,8 +5,10 @@ import android.view.ViewGroup
 
 import org.soniccommander.ui.theme.Theme
 import org.soniccommander.ui.widget.HeaderWidget
+import org.soniccommander.ui.widget.LibraryWidget
 import org.soniccommander.ui.widget.ProgressWidget
 import org.soniccommander.ui.widget.PlaybackControlsWidget
+import org.soniccommander.ui.widget.QueueWidget
 
 class Layout(
     context: Context,
@@ -14,28 +16,22 @@ class Layout(
     private val metrics: UiMetrics
 ) : ViewGroup(context) {
 
-    private val header =
-        HeaderWidget(context, theme, metrics)
-
-    private val progress =
-        ProgressWidget(context, theme, metrics)
-
-    private val playbackControls =
-        PlaybackControlsWidget(context, theme, metrics)
-
-    private val headerHeight =
-        metrics.headerHeight + 2 * header.borderThickness
-
-    private val progressHeight =
-        2 * metrics.lineHeight
-
-    private val playbackControlsHeight =
-        metrics.controlHeight + 2 * playbackControls.borderThickness
+    private val header = HeaderWidget(context, theme, metrics)
+    private val library = LibraryWidget(context, theme, metrics)
+    private val queue = QueueWidget(context, theme, metrics)
+    private val progress = ProgressWidget(context, theme, metrics)
+    private val playbackControls = PlaybackControlsWidget(context, theme, metrics)
+    
+    private val headerHeight = metrics.headerHeight + 2 * header.borderThickness
+    private val progressHeight = 2 * metrics.lineHeight
+    private val playbackControlsHeight = metrics.controlHeight + 2 * playbackControls.borderThickness
 
     init {
         setBackgroundColor(theme.colours.background)
 
         addView(header)
+        addView(library)
+        addView(queue)
         addView(progress)
         addView(playbackControls)
     }
@@ -77,6 +73,37 @@ class Layout(
                 MeasureSpec.EXACTLY
             )
         )
+
+        val contentHeight = (
+            height -
+                header.measuredHeight -
+                progress.measuredHeight -
+                playbackControls.measuredHeight
+        ).coerceAtLeast(0)
+
+        val libraryWidth = width / 2
+        val queueWidth = width - libraryWidth
+
+        val contentHeightSpec = MeasureSpec.makeMeasureSpec(
+            contentHeight,
+            MeasureSpec.EXACTLY
+        )
+
+        library.measure(
+            MeasureSpec.makeMeasureSpec(
+                libraryWidth,
+                MeasureSpec.EXACTLY
+            ),
+            contentHeightSpec
+        )
+
+        queue.measure(
+            MeasureSpec.makeMeasureSpec(
+                queueWidth,
+                MeasureSpec.EXACTLY
+            ),
+            contentHeightSpec
+        )
     }
 
     override fun onLayout(
@@ -108,6 +135,20 @@ class Layout(
             progressBottom,
             width,
             height
+        )
+
+        library.layout(
+            0,
+            header.measuredHeight,
+            library.measuredWidth,
+            header.measuredHeight + library.measuredHeight
+        )
+
+        queue.layout(
+            width - queue.measuredWidth,
+            header.measuredHeight,
+            width,
+            header.measuredHeight + queue.measuredHeight
         )
     }
 }

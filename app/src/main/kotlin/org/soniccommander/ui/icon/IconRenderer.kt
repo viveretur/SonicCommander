@@ -36,6 +36,12 @@ object IconRenderer {
         lineTo(18f, 9f)
     }
 
+    private val chevronRight = Path().apply {
+        moveTo(9f, 6f)
+        lineTo(15f, 12f)
+        lineTo(9f, 18f)
+    }
+    
     private val play = Path().apply {
         moveTo(6f, 3f)
         lineTo(20f, 12f)
@@ -130,6 +136,7 @@ object IconRenderer {
             Icon.SETTINGS -> drawSettings(canvas)
 
             Icon.CHEVRON_DOWN -> canvas.drawPath(chevronDown, paint)
+            Icon.CHEVRON_RIGHT -> canvas.drawPath(chevronRight, paint)
 
             Icon.PLAY -> canvas.drawPath(play, paint)
             Icon.PAUSE -> canvas.drawPath(pause, paint)

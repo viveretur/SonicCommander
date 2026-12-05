@@ -1,0 +1,89 @@
+package org.soniccommander.ui.widget
+
+import android.content.Context
+
+import org.soniccommander.ui.item.QueueItem
+import org.soniccommander.ui.item.ScrollableLineItem
+import org.soniccommander.ui.layout.UiMetrics
+import org.soniccommander.ui.theme.Theme
+
+class QueueWidget(
+    context: Context,
+    theme: Theme,
+    metrics: UiMetrics
+) : ScrollableWidget(context, theme, metrics) {
+
+    // Temporary data model for UI testing.
+    private data class Entry(
+        val title: String,
+        val duration: String,
+        val state: QueueItem.State
+    )
+
+    private val entries = listOf(
+        Entry(
+            "White Heart — Desert Rose",
+            "4:43",
+            QueueItem.State.HISTORY
+        ),
+        Entry(
+            "The Prodigy — Firestarter",
+            "4:40",
+            QueueItem.State.HISTORY
+        ),
+        Entry(
+            "Stryper — Calling on You",
+            "3:59",
+            QueueItem.State.PLAYING
+        ),
+        Entry(
+            "White Heart — Freedom Road",
+            "4:45",
+            QueueItem.State.UPCOMING
+        ),
+        Entry(
+            "Stryper — Honestly",
+            "4:08",
+            QueueItem.State.UPCOMING
+        ),
+        Entry(
+            "The Prodigy — Breathe",
+            "5:35",
+            QueueItem.State.UPCOMING
+        ),
+        Entry(
+            "Random Song",
+            "",
+            QueueItem.State.RANDOM
+        )
+    )
+
+    override fun createRow(): ScrollableLineItem =
+        QueueItem(context, theme, metrics)
+
+    override fun onMeasure(
+        widthMeasureSpec: Int,
+        heightMeasureSpec: Int
+    ) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+
+        refreshRows()
+    }
+
+    private fun refreshRows() {
+        rows.forEachIndexed { index, row ->
+            val item = row as QueueItem
+            val entry = entries.getOrNull(index)
+
+            if (entry != null) {
+                item.bind(
+                    entry.title,
+                    entry.duration,
+                    entry.state
+                )
+            } else {
+                item.bind("", "", QueueItem.State.EMPTY)
+            }
+        }
+    }
+}
