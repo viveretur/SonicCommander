@@ -3,6 +3,7 @@ package org.soniccommander.ui.widget
 import android.content.Context
 
 import org.soniccommander.ui.input.InputAction
+import org.soniccommander.ui.item.ContextMenuItem
 import org.soniccommander.ui.item.ScrollableLineItem
 import org.soniccommander.ui.layout.UiMetrics
 import org.soniccommander.ui.theme.Theme
@@ -26,6 +27,9 @@ abstract class ScrollableWidget(
     protected abstract fun refreshRows()
 
     protected abstract fun createRow(): ScrollableLineItem
+
+    open fun contextMenuItems(): List<ContextMenuItem> =
+        emptyList()
 
     private fun resizeRowPool(count: Int) {
         while (rows.size > count) {
@@ -160,4 +164,7 @@ abstract class ScrollableWidget(
         refreshRows()
         updateItemFocus()
     }
+
+    fun focusedRow(): ScrollableLineItem? =
+        rows.getOrNull(cursorIndex - firstVisibleIndex)
 }

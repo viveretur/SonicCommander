@@ -3,6 +3,7 @@ package org.soniccommander.ui.widget
 import android.content.Context
 
 import org.soniccommander.ui.input.InputAction
+import org.soniccommander.ui.item.ContextMenuItem
 import org.soniccommander.ui.item.LibraryItem
 import org.soniccommander.ui.item.ScrollableLineItem
 import org.soniccommander.ui.layout.UiMetrics
@@ -161,6 +162,20 @@ class LibraryWidget(
             LibraryNode("Albums", true),
             LibraryNode("Genres", true),
             LibraryNode("Playlists", true)
+        )
+    }
+
+    override fun contextMenuItems(): List<ContextMenuItem> {
+        val entry = visibleNodes.getOrNull(cursorIndex)
+            ?: return emptyList()
+
+        return listOf(
+            ContextMenuItem(
+                context, theme, metrics, "Play"
+            ) {},
+            ContextMenuItem(
+                context, theme, metrics, "Queue"
+            ) {}
         )
     }
 }

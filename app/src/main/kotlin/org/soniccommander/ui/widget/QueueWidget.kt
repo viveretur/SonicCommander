@@ -2,6 +2,7 @@ package org.soniccommander.ui.widget
 
 import android.content.Context
 
+import org.soniccommander.ui.item.ContextMenuItem
 import org.soniccommander.ui.item.QueueItem
 import org.soniccommander.ui.item.ScrollableLineItem
 import org.soniccommander.ui.layout.UiMetrics
@@ -89,5 +90,38 @@ class QueueWidget(
             }
         }
         updateItemFocus()
+    }
+
+    override fun contextMenuItems(): List<ContextMenuItem> {
+        val entry = entries.getOrNull(cursorIndex)
+            ?: return emptyList()
+
+        return when (entry.state) {
+            QueueItem.State.HISTORY -> listOf(
+                ContextMenuItem(
+                    context, theme, metrics, "Queue"
+                ) {},
+                ContextMenuItem(
+                    context, theme, metrics, "Play From Here"
+                ) {}
+            )
+
+            QueueItem.State.UPCOMING -> listOf(
+                ContextMenuItem(
+                    context, theme, metrics, "Move up"
+                ) {},
+                ContextMenuItem(
+                    context, theme, metrics, "Move down"
+                ) {},
+                ContextMenuItem(
+                    context, theme, metrics, "Remove"
+                ) {},
+                ContextMenuItem(
+                    context, theme, metrics, "Play From Here"
+                ) {}
+            )
+
+            else -> emptyList()
+        }
     }
 }

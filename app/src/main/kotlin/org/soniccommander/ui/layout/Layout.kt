@@ -1,15 +1,20 @@
 package org.soniccommander.ui.layout
 
 import android.content.Context
+import android.graphics.Rect
 import android.view.ViewGroup
 
 import org.soniccommander.ui.input.InputAction
+import org.soniccommander.ui.item.Item
+import org.soniccommander.ui.item.ContextMenuItem
 import org.soniccommander.ui.theme.Theme
+import org.soniccommander.ui.widget.ContextMenuWidget
 import org.soniccommander.ui.widget.HeaderWidget
 import org.soniccommander.ui.widget.LibraryWidget
 import org.soniccommander.ui.widget.ProgressWidget
 import org.soniccommander.ui.widget.PlaybackControlsWidget
 import org.soniccommander.ui.widget.QueueWidget
+import org.soniccommander.ui.widget.ScrollableWidget
 import org.soniccommander.ui.widget.Widget
 
 class Layout(
@@ -27,6 +32,9 @@ class Layout(
     private val headerHeight = metrics.headerHeight + 2 * header.borderThickness
     private val progressHeight = 2 * metrics.lineHeight
     private val playbackControlsHeight = metrics.controlHeight + 2 * playbackControls.borderThickness
+
+    private var contextMenu: ContextMenuWidget? = null
+    private var contextMenuAnchor: Item? = null
 
     private enum class FocusTarget {
         HEADER,
@@ -119,6 +127,15 @@ class Layout(
             ),
             contentHeightSpec
         )
+
+        contextMenu?.measure(
+            MeasureSpec.makeMeasureSpec(
+                width, MeasureSpec.AT_MOST
+            ),
+            MeasureSpec.makeMeasureSpec(
+                height, MeasureSpec.AT_MOST
+            )
+        )
     }
 
     override fun onLayout(
@@ -165,6 +182,32 @@ class Layout(
             width,
             header.measuredHeight + queue.measuredHeight
         )
+
+        val menu = contextMenu
+        val anchor = contextMenuAnchor
+
+        if (menu != null && anchor != null) {
+            val bounds = Rect(
+                0, 0, anchor.width, anchor.height
+            )
+
+            offsetDescendantRectToMyCoords(anchor, bounds)
+
+            val x = (bounds.right - menu.measuredWidth).coerceIn(
+                0, (width - menu.measuredWidth).coerceAtLeast(0)
+            )
+
+            val y = bounds.top.coerceIn(
+                0, (height - menu.measuredHeight).coerceAtLeast(0)
+            )
+
+            menu.layout(
+                x,
+                y,
+                x + menu.measuredWidth,
+                y + menu.measuredHeight
+            )
+        }
     }
 
     private fun widgetFor(target: FocusTarget): Widget =
@@ -191,10 +234,40 @@ class Layout(
     }
 
     fun handleInput(action: InputAction): Boolean {
+        contextMenu?.let { menu ->
+            when (action) {
+                InputAction.BACK -> closeContextMenu()
+
+                InputAction.OK -> {
+                    val selectedAction = menu.selectedAction()
+                    closeContextMenu()
+                    selectedAction?.invoke()
+                }
+
+                else -> menu.handleInput(action)
+            }
+
+            return true
+        }
+
         val widget = widgetFor(focusTarget)
 
         if (widget.bordered) {
             if (widget.entered) {
+                if (action == InputAction.OK &&
+                    widget is ScrollableWidget
+                ) {
+                    val items = widget.contextMenuItems()
+
+                    if (items.isNotEmpty()) {
+                        widget.focusedRow()?.let { anchor ->
+                            openContextMenu(anchor, items)
+                        }
+                    }
+
+                    return true
+                }
+
                 if (action == InputAction.BACK) {
                     widget.setEntered(false)
                     return true
@@ -246,5 +319,28 @@ class Layout(
 
         target?.let { setFocus(it) }
         return true
+    }
+
+    private fun openContextMenu(
+        anchor: Item,
+        items: List<ContextMenuItem>
+    ) {
+        closeContextMenu()
+
+        contextMenuAnchor = anchor
+
+        val menu = ContextMenuWidget(
+            context, theme, metrics, items
+        )
+
+        contextMenu = menu
+        addView(menu)
+    }
+
+    private fun closeContextMenu() {
+        contextMenu?.let { removeView(it) }
+
+        contextMenu = null
+        contextMenuAnchor = null
     }
 }
